@@ -41,6 +41,23 @@ One Nuxt 4 app serves everything (dashboard UI + `/v1` API on one port):
   (`x-freerouter-fell-back` header, `fallback` badge). Prefs persist in the
   `model_prefs` table.
 
+## Installing on Alpine Linux (OpenRC)
+
+```sh
+doas ./scripts/install-alpine.sh
+```
+
+The script installs Node 26 (`nodejs-current`, community repo), npm, pnpm and a
+build toolchain fallback for better-sqlite3 via `apk`, deploys the checkout to
+`/opt/freerouter`, creates a `freerouter` system user, writes
+`/etc/freerouter/freerouter.env` (generating a dashboard password) and a
+`/etc/init.d/freerouter` OpenRC service, enables it in the default runlevel and
+starts it. Re-running it redeploys and rebuilds while keeping your env file and
+database. Flags: `--no-start`, `--help`.
+
+Afterwards set `UPSTREAM_API_KEY` in `/etc/freerouter/freerouter.env` and run
+`rc-service freerouter restart`. Logs land in `/var/log/freerouter/`.
+
 ## Requirements
 
 - Node.js **>= 26**
