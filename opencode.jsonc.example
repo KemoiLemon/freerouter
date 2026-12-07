@@ -1,0 +1,72 @@
+{
+  // Example OpenCode configuration for using the freerouter proxy.
+  // Copy to ~/.config/opencode/opencode.jsonc (global) or ./opencode.jsonc (project)
+  // and fill in the parts marked TODO.
+  "$schema": "https://opencode.ai/config.json",
+
+  // Default model for new sessions. Reference is provider/model:
+  // "freerouter" = the provider key below, "freerouter-1M" = the models key.
+  "model": "freerouter/freerouter-1M",
+
+  // Dynamic context windows: syncs limit.context on the two models from
+  // freerouter's live routing (GET /health) so auto-compaction follows the
+  // real resolved window. Path must be absolute (or an npm package).
+
+  // Dynamic context windows: freerouter forwards the upstream's
+  // context_length_exceeded error verbatim, and with FREEROUTER_ENFORCE_WINDOW=1
+  // it rejects oversized requests itself before the upstream call — either way
+  // OpenCode auto-compacts and retries. Set limit.context to the smallest
+  // window you expect FREE routing to resolve (the routing page shows each
+  // model's context); the upstream verdict covers the gaps.
+  "providers": {
+    "freerouter": {
+      "name": "FreeRouter",
+      "package": "@opencode/ai/providers/openai-compatible",
+
+      // The sk-sub-* key generated in the freerouter dashboard
+      // (full key shown once at creation; masked in the keys list).
+      // Preferred: environment substitution, nothing committed to disk.
+      "env": ["FREEROUTER_API_KEY"],
+
+      "settings": {
+        // Where the freerouter server listens (its HOST and PORT).
+        // Keep the /v1 suffix — both /v1/models and /v1/chat/completions
+        // require the key, so apiKey is needed even for model discovery.
+        // Default freerouter port is 3000.
+        "baseURL": "http://127.0.0.1:3000/v1",
+        "apiKey": "{env:FREEROUTER_API_KEY}"
+        // Or inline the key instead (handy for quick tests, don't commit it):
+        // "apiKey": "sk-sub-TODO-paste-your-minted-key"
+      },
+
+  // Dynamic context windows: freerouter forwards the upstream's
+  // context_length_exceeded error verbatim, and with FREEROUTER_ENFORCE_WINDOW=1
+  // it rejects oversized requests itself before the upstream call — either way
+  // OpenCode auto-compacts and retries. Set limit.context to the smallest
+  // window you expect FREE routing to resolve (the routing page shows each
+  // model's context); the upstream verdict covers the gaps.
+  "models": {
+    // Routed to the highest-bias FREE model with a >=1M context window.
+    "freerouter-1M": {
+      "name": "FreeRouter 1M",
+      "capabilities": {
+        "tools": true,
+        "input": ["text"],
+        "output": ["text"]
+      },
+      "limit": { "context": 272000 }
+    },
+    // Routed to the highest-bias FREE model with a >=272K context window.
+    "freerouter-272k": {
+      "name": "FreeRouter 272K",
+      "capabilities": {
+        "tools": true,
+        "input": ["text"],
+        "output": ["text"]
+      },
+      "limit": { "context": 272000 }
+    }
+  }
+    }
+  }
+}
